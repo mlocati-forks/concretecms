@@ -266,6 +266,8 @@ class StandardSearchIndexer implements SearchIndexerInterface
                 $primaries
             );
         }
+
+        return true;
     }
 
     /**
