@@ -47,7 +47,7 @@ class DownloadFile extends PageController
     }
 
     /**
-     * @param int $fID File ID
+     * @param int|string $fID File ID or UUID
      * @param null|int $rcID
      * @noinspection PhpDocMissingReturnTagInspection
      * @noinspection PhpInconsistentReturnPointsInspection
@@ -139,7 +139,7 @@ class DownloadFile extends PageController
     }
 
     /**
-     * @param int $fID File ID
+     * @param int|string $fID File ID or UUID
      * @param null|int $rcID
      * @noinspection PhpDocMissingReturnTagInspection
      */
@@ -151,8 +151,8 @@ class DownloadFile extends PageController
     }
 
     /**
-     * @param int $fID File ID
-     * @return bool
+     * @param int|string $fID File ID or UUID
+     * @return bool|null
      * @noinspection PhpInconsistentReturnPointsInspection
      */
     public function view_inline($fID = 0)
@@ -213,7 +213,7 @@ class DownloadFile extends PageController
     }
 
     /**
-     * @param int $fID File ID
+     * @param int|string $fID File ID or UUID
      * @return RedirectResponse|false|\Symfony\Component\HttpFoundation\Response|void
      */
     public function submit_password($fID = 0)
