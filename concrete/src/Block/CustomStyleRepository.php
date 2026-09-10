@@ -25,7 +25,7 @@ class CustomStyleRepository
     }
 
     /**
-     * @param \Concrete\Core\Page\Collection\Collection $collection
+     * @param \Concrete\Core\Page\Page $collection
      * @return \Concrete\Core\Block\CustomStyle[]
      */
     public function getCollectionVersionBlockStyles(Collection $collection): array
