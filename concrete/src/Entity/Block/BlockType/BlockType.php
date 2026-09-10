@@ -449,8 +449,8 @@ EOT
      */
     public function getBlockTypeCustomTemplates(Block $b)
     {
-        $collection = $b->getBlockCollectionObject();
-        $theme = is_object($collection) ? $collection->getCollectionThemeObject() : null;
+        $page = $b->getBlockPageObject();
+        $theme = $page !== null ? $page->getCollectionThemeObject() : null;
 
         return app(TemplateCatalog::class)->getCustomTemplates($this, $theme instanceof Theme ? $theme : null);
     }
