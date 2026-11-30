@@ -368,20 +368,19 @@ final class Controller implements LoggerAwareInterface
     private function pruneTokens()
     {
         $now = new \DateTime('now');
-        // Delete access tokens that have no refresh token associated
+        // Delete the expired access tokens that have no refresh token associated, or whose refresh token
+        // expired too. An expired access token whose refresh token is still valid must be kept: deleting
+        // it deletes its refresh token as well, and the client could no longer renew its access token.
+        $validRefreshTokens = $this->entityManager->createQueryBuilder()
+            ->select('refreshToken.identifier')
+            ->from(RefreshToken::class, 'refreshToken')
+            ->where('refreshToken.accessToken = token')
+            ->andWhere('refreshToken.expiryDateTime >= :now');
         $qb = $this->entityManager->createQueryBuilder();
         $items = $qb->select('token')
             ->from(AccessToken::class, 'token')
             ->where($qb->expr()->lt('token.expiryDateTime', ':now'))
-            ->getQuery()->execute([':now' => $now]);
-
-        $this->pruneResults($items);
-
-        // Delete all expired access tokens that have expired refresh tokens
-        $qb = $this->entityManager->createQueryBuilder();
-        $items = $qb->select('token')
-            ->from(AccessToken::class, 'token')
-            ->where($qb->expr()->lt('token.expiryDateTime', ':now'))
+            ->andWhere($qb->expr()->not($qb->expr()->exists($validRefreshTokens->getDQL())))
             ->getQuery()->execute([':now' => $now]);
 
         $this->pruneResults($items);
