@@ -95,6 +95,7 @@ class ApiRouteListTest extends TestCase
         static::assertContains('/ccm/api/1.0/system/guide', $paths);
         static::assertContains('/ccm/api/1.0/system/openapi', $paths);
         static::assertContains('/ccm/api/1.0/system/references', $paths);
+        static::assertContains('/ccm/api/1.0/system/cache', $paths);
     }
 
     public function testTheLayoutPresetsRouteIsRegistered(): void

@@ -271,6 +271,20 @@ It answers with a version of itself per language under `localized`, and with its
 A global area comes into being the first time a page draws it: one that a theme declares and that no
 page has shown yet is not listed.
 
+## The cache
+
+A site that caches its pages keeps showing them as they were after a change made somewhere else: a page
+drawing a stack or a global area is not told that their blocks changed, and a page listing other pages
+is not told that one was added.
+`DELETE /system/cache` clears the cache of this installation the way the Clear Cache page of the
+dashboard does. It takes a user who may open that page, so a token of the client credentials flow, which
+carries no user, is refused.
+It leaves alone what the dashboard may delete along with the cache, unless asked: `?thumbnails=true`
+deletes the thumbnails of the files as well, and `?empty_global_areas=true` the global areas that never
+held a block, which may be the ones about to be filled.
+Every page is drawn again afterwards, which is heavy on a busy site: call it once, at the end of a set
+of changes, and only where those changes show in pages other than the ones changed.
+
 ## Files
 
 The identifier of a file is its UUID, whatever the specification calls that parameter: a numeric ID

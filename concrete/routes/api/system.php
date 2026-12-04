@@ -15,3 +15,4 @@ $router->get('/system/info', '\Concrete\Core\Api\Controller\System::info')->setS
 $router->get('/system/openapi', '\Concrete\Core\Api\Controller\System::openapi')->setScopes('system:openapi:read');
 $router->get('/system/guide', '\Concrete\Core\Api\Controller\System::guide')->setScopes('definitions:read');
 $router->get('/system/references', '\Concrete\Core\Api\Controller\System::references')->setScopes('definitions:read');
+$router->delete('/system/cache', '\Concrete\Core\Api\Controller\System::clearCache')->setScopes('system:cache:clear');
