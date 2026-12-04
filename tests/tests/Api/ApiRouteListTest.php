@@ -107,6 +107,14 @@ class ApiRouteListTest extends TestCase
         static::assertContains('/ccm/api/1.0/stacks', $this->getPaths());
     }
 
+    public function testTheGlobalAreasRoutesAreRegistered(): void
+    {
+        $paths = $this->getPaths();
+
+        static::assertContains('/ccm/api/1.0/global_areas', $paths);
+        static::assertContains('/ccm/api/1.0/global_areas/{globalAreaID}', $paths);
+    }
+
     public function testTheSortBlocksRouteIsRegistered(): void
     {
         static::assertContains('/ccm/api/1.0/pages/{pageID}/{areaHandle}/sort', $this->getPaths());
