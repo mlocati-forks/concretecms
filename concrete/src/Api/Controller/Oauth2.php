@@ -32,6 +32,7 @@ namespace Concrete\Core\Api\Controller;
  *             "openid": "Remotely authenticate into Concrete",
  *             "system:info:read": "Read system information",
  *             "system:openapi:read": "Read the specification of the API",
+ *             "system:cache:clear": "Clear the cache of the site",
  *             "account:read": "Read your user object",
  *             "boards:read": "Read boards and their instances",
  *             "calendars:read": "Read calendars",
