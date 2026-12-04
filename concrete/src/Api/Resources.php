@@ -14,6 +14,7 @@ class Resources
     const RESOURCE_PAGE_THEMES = 'page_themes';
     const RESOURCE_PAGE_FEEDS = 'page_feeds';
     const RESOURCE_STACKS = 'stacks';
+    const RESOURCE_GLOBAL_AREAS = 'global_areas';
     const RESOURCE_LAYOUT_PRESETS = 'layout_presets';
     const RESOURCE_CONTAINERS = 'containers';
     const RESOURCE_THUMBNAIL_TYPES = 'thumbnail_types';

@@ -33,8 +33,8 @@ class StackTransformerTest extends TestCase
         static::assertSame([
             'id' => 211,
             'name' => 'Contact Details',
-            'folder' => '',
             'localized' => [],
+            'folder' => '',
         ], $transformed);
     }
 
@@ -197,7 +197,7 @@ class StackTransformerTest extends TestCase
             /**
              * {@inheritdoc}
              *
-             * @see \Concrete\Core\Api\Fractal\Transformer\StackTransformer::getLocalizedStacks()
+             * @see \Concrete\Core\Api\Fractal\Transformer\AbstractStackTransformer::getLocalizedStacks()
              */
             protected function getLocalizedStacks(Stack $stack): array
             {
@@ -207,7 +207,7 @@ class StackTransformerTest extends TestCase
             /**
              * {@inheritdoc}
              *
-             * @see \Concrete\Core\Api\Fractal\Transformer\StackTransformer::createLocalizedStackTransformer()
+             * @see \Concrete\Core\Api\Fractal\Transformer\AbstractStackTransformer::createLocalizedStackTransformer()
              */
             protected function createLocalizedStackTransformer(): LocalizedStackTransformer
             {

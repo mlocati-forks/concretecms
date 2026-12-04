@@ -259,6 +259,18 @@ where that language has none.
 The blocks of a stack and of its localized versions travel with `?include_contents=true`, where the
 request is allowed to read them.
 
+## Global areas
+
+A global area is an area showing the same blocks on every page that draws it, as the header and the
+footer of a theme usually are, and `GET /global_areas` lists the ones of this installation.
+Its blocks are kept in a page of their own, as the ones of a stack are, and not in the pages drawing it:
+a global area answers with the ID of that page, and the areas endpoints work on it, in its `Main` area.
+Its `name` is the handle the area has in the pages drawing it.
+It answers with a version of itself per language under `localized`, and with its blocks where
+`?include_contents=true` asks for them, the way a stack does.
+A global area comes into being the first time a page draws it: one that a theme declares and that no
+page has shown yet is not listed.
+
 ## Files
 
 The identifier of a file is its UUID, whatever the specification calls that parameter: a numeric ID
