@@ -23,7 +23,7 @@ class OpenApiSpecTest extends TestCase
     public function testTheBlockTypePathsAreInTheSpec(): void
     {
         $paths = [];
-        foreach ($this->getSpec()->paths as $path) {
+        foreach (self::getSpec()->paths as $path) {
             $paths[] = $path->path;
         }
 
@@ -34,7 +34,7 @@ class OpenApiSpecTest extends TestCase
     public function testTheOpenApiPathIsInTheSpec(): void
     {
         $paths = [];
-        foreach ($this->getSpec()->paths as $path) {
+        foreach (self::getSpec()->paths as $path) {
             $paths[] = $path->path;
         }
 
@@ -58,7 +58,7 @@ class OpenApiSpecTest extends TestCase
     public function testTheScopeIsInTheSpec(string $expectedScope): void
     {
         $scopes = [];
-        foreach ($this->getSpec()->components->securitySchemes as $scheme) {
+        foreach (self::getSpec()->components->securitySchemes as $scheme) {
             foreach ($scheme->flows[0]->scopes as $scope => $description) {
                 $scopes[] = $scope;
             }
@@ -74,7 +74,7 @@ class OpenApiSpecTest extends TestCase
      */
     public function testEverySchemaIsTitledWithItsName(): void
     {
-        $spec = json_decode(json_encode($this->getSpec()), true);
+        $spec = json_decode(json_encode(self::getSpec()), true);
         $offending = [];
         foreach ($spec['components']['schemas'] ?? [] as $name => $schema) {
             $title = $schema['title'] ?? null;
@@ -93,7 +93,7 @@ class OpenApiSpecTest extends TestCase
      */
     public function testTheRequestBodiesArePlainObjects(): void
     {
-        $spec = json_decode(json_encode($this->getSpec()), true);
+        $spec = json_decode(json_encode(self::getSpec()), true);
         $offending = [];
         foreach ($spec['components']['requestBodies'] ?? [] as $name => $requestBody) {
             foreach ($requestBody['content'] ?? [] as $mediaType => $content) {
@@ -119,13 +119,13 @@ class OpenApiSpecTest extends TestCase
     public function testEveryUsedScopeIsDeclared(): void
     {
         $declared = [];
-        foreach ($this->getSpec()->components->securitySchemes as $scheme) {
+        foreach (self::getSpec()->components->securitySchemes as $scheme) {
             foreach ($scheme->flows[0]->scopes as $scope => $description) {
                 $declared[$scheme->securityScheme][] = $scope;
             }
         }
         $undeclared = [];
-        foreach ($this->getSpec()->paths as $path) {
+        foreach (self::getSpec()->paths as $path) {
             foreach (['get', 'post', 'put', 'delete'] as $method) {
                 // swagger-php fills the operations a path doesn't have with a placeholder string
                 $operation = $path->{$method};
@@ -174,7 +174,7 @@ class OpenApiSpecTest extends TestCase
         foreach ($this->provideAnswersBuiltByHand() as [$method, $path]) {
             $builtByHand[] = "{$method} {$path}";
         }
-        $spec = json_decode(json_encode($this->getSpec()), true);
+        $spec = json_decode(json_encode(self::getSpec()), true);
         $bare = [];
         foreach ($spec['paths'] as $path => $operations) {
             foreach ($operations as $method => $operation) {
@@ -198,7 +198,7 @@ class OpenApiSpecTest extends TestCase
      */
     public function testAnAnswerBuiltByHandIsDescribedWithoutOne(string $method, string $path, string $schemaName): void
     {
-        $spec = json_decode(json_encode($this->getSpec()), true);
+        $spec = json_decode(json_encode(self::getSpec()), true);
         $schema = $spec['paths'][$path][$method]['responses'][200]['content']['application/json']['schema'];
 
         static::assertArrayNotHasKey('properties', $schema);
@@ -210,7 +210,7 @@ class OpenApiSpecTest extends TestCase
      */
     public function testAListWalkedWithACursorIsDescribedWithIt(): void
     {
-        $spec = json_decode(json_encode($this->getSpec()), true);
+        $spec = json_decode(json_encode(self::getSpec()), true);
         $walkedWithACursor = [];
         foreach ($spec['paths'] as $path => $operations) {
             foreach ($operations as $method => $operation) {
@@ -237,14 +237,83 @@ class OpenApiSpecTest extends TestCase
         static::assertSame([], $without, 'These lists offer an after parameter without describing the cursor their answer carries in meta.cursor.');
     }
 
+    /**
+     * A client generated out of the specification (the MCP server is one) builds the address of an
+     * endpoint with the parameters it is told about: one that is in the path and is not described, or
+     * is described without a schema, can't be filled in.
+     */
+    public function testEveryPathParameterIsDescribedWithASchema(): void
+    {
+        $spec = json_decode((string) json_encode(self::getSpec()), true);
+        $offending = [];
+        foreach (self::getOperations($spec) as $name => [$path, $operation]) {
+            $described = [];
+            foreach ($operation['parameters'] ?? [] as $parameter) {
+                if (isset($parameter['$ref'])) {
+                    $parameter = $spec['components']['parameters'][substr($parameter['$ref'], strlen('#/components/parameters/'))] ?? [];
+                }
+                if (($parameter['in'] ?? null) === 'path') {
+                    $described[$parameter['name']] = isset($parameter['schema']);
+                }
+            }
+            preg_match_all('/\{([^}]+)\}/', $path, $matches);
+            foreach ($matches[1] as $parameterName) {
+                if (($described[$parameterName] ?? false) !== true) {
+                    $offending[] = "{$name}: {$parameterName}";
+                }
+            }
+            foreach (array_diff(array_keys($described), $matches[1]) as $parameterName) {
+                $offending[] = "{$name}: {$parameterName} is not in the path";
+            }
+        }
+
+        static::assertSame([], $offending);
+    }
+
+    /**
+     * A scope that no operation asks for is offered to the administrators and to the users granting
+     * an access, and it gives nothing.
+     */
+    public function testEveryDeclaredScopeIsUsed(): void
+    {
+        $spec = json_decode((string) json_encode(self::getSpec()), true);
+        $used = [];
+        foreach (self::getOperations($spec) as [$path, $operation]) {
+            foreach ($operation['security'] ?? [] as $security) {
+                foreach ($security as $schemeName => $scopes) {
+                    $used[$schemeName] = array_merge($used[$schemeName] ?? [], $scopes);
+                }
+            }
+        }
+        $unused = [];
+        foreach ($spec['components']['securitySchemes'] as $schemeName => $scheme) {
+            foreach ($scheme['flows'] as $flow) {
+                foreach (array_diff(array_keys($flow['scopes']), $used[$schemeName] ?? []) as $scope) {
+                    $unused[] = "{$schemeName}/{$scope}";
+                }
+            }
+        }
+        sort($unused);
+
+        static::assertSame(
+            [
+                // No endpoint updates a block by its ID alone: a block is updated in the area of its page
+                'authorization/blocks:update',
+                // The scope of OpenID Connect: it asks for an ID token, not for an endpoint
+                'authorization/openid',
+            ],
+            $unused
+        );
+    }
+
     public function testEveryReferencedSchemaExists(): void
     {
         $defined = [];
-        foreach ($this->getSpec()->components->schemas as $schema) {
+        foreach (self::getSpec()->components->schemas as $schema) {
             $defined[] = $schema->schema;
         }
         $referenced = [];
-        foreach ($this->findRefs(json_decode(json_encode($this->getSpec()), true)) as $ref) {
+        foreach ($this->findRefs(json_decode(json_encode(self::getSpec()), true)) as $ref) {
             if (strpos($ref, '#/components/schemas/') === 0) {
                 $referenced[] = substr($ref, strlen('#/components/schemas/'));
             }
@@ -256,7 +325,7 @@ class OpenApiSpecTest extends TestCase
     /**
      * @return \OpenApi\Annotations\OpenApi
      */
-    private function getSpec()
+    private static function getSpec()
     {
         if (self::$spec === null) {
             $sourceRegistry = new SourceRegistry();
@@ -265,6 +334,25 @@ class OpenApiSpecTest extends TestCase
         }
 
         return self::$spec;
+    }
+
+    /**
+     * @param array $spec the specification, as the array a client reads
+     *
+     * @return array<string, array{string, array}> the path and the description of every operation, by method and path
+     */
+    private static function getOperations(array $spec): array
+    {
+        $result = [];
+        foreach ($spec['paths'] as $path => $operations) {
+            foreach (['get', 'post', 'put', 'delete', 'patch'] as $method) {
+                if (is_array($operations[$method] ?? null)) {
+                    $result[strtoupper($method) . ' ' . $path] = [$path, $operations[$method]];
+                }
+            }
+        }
+
+        return $result;
     }
 
     /**
