@@ -4,6 +4,7 @@ namespace Concrete\Core\Api\Controller;
 
 use Concrete\Core\Application\ApplicationAwareInterface;
 use Concrete\Core\Application\ApplicationAwareTrait;
+use Concrete\Core\Error\ErrorList\ErrorList;
 use Concrete\Core\User\User;
 use Concrete\Core\Api\Fractal\Transformer\UserTransformer;
 use Concrete\Core\Api\Resources;
@@ -39,6 +40,10 @@ class Account implements ApplicationAwareInterface
      *             @OA\Property(property="data", ref="#/components/schemas/User")
      *         ),
      *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="The request carries no user, as a token of the client credentials flow does",
+     *     ),
      * )
      */
     public function read()
@@ -47,7 +52,10 @@ class Account implements ApplicationAwareInterface
             $info = $this->user->getUserInfoObject();
             return new Item($info, $this->app->make(UserTransformer::class), Resources::RESOURCE_USERS);
         } else {
-            throw new \RuntimeException('There is no user associated with request');
+            $errors = new ErrorList();
+            $errors->add(t('There is no user associated with this request.'));
+
+            return $errors->createResponse(403);
         }
 
     }
