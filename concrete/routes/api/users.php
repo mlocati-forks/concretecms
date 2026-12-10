@@ -11,8 +11,8 @@ $router->get('/users', '\Concrete\Core\Api\Controller\Users::listUsers')
     ->setScopes('users:read')
 ;
 
-$router->get('/users/{uID}', '\Concrete\Core\Api\Controller\Users::read')
-    ->setRequirement('uID', '[0-9]+')
+$router->get('/users/{userID}', '\Concrete\Core\Api\Controller\Users::read')
+    ->setRequirement('userID', '[0-9]+')
     ->setScopes('users:read')
 ;
 
@@ -20,17 +20,17 @@ $router->post('/users', '\Concrete\Core\Api\Controller\Users::add')
     ->setScopes('users:add')
 ;
 
-$router->put('/users/{uID}', '\Concrete\Core\Api\Controller\Users::update')
-    ->setRequirement('uID', '[0-9]+')
+$router->put('/users/{userID}', '\Concrete\Core\Api\Controller\Users::update')
+    ->setRequirement('userID', '[0-9]+')
     ->setScopes('users:update')
 ;
 
-$router->post('/users/{uID}/change_password', '\Concrete\Core\Api\Controller\Users::changePassword')
-    ->setRequirement('uID', '[0-9]+')
+$router->post('/users/{userID}/change_password', '\Concrete\Core\Api\Controller\Users::changePassword')
+    ->setRequirement('userID', '[0-9]+')
     ->setScopes('users:update')
 ;
 
-$router->delete('/users/{uID}', '\Concrete\Core\Api\Controller\Users::delete')
-    ->setRequirement('uID', '[0-9]+')
+$router->delete('/users/{userID}', '\Concrete\Core\Api\Controller\Users::delete')
+    ->setRequirement('userID', '[0-9]+')
     ->setScopes('users:delete')
 ;

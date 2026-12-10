@@ -60,10 +60,10 @@ class Groups extends ApiController
      * )
      * )
      */
-    public function read($gID)
+    public function read($groupID)
     {
-        $fID = (int) $gID;
-        $group = Group::getByID($fID);
+        $groupID = (int) $groupID;
+        $group = Group::getByID($groupID);
         if (!$group) {
             return $this->error(t('Group not found.'), 404);
         } else {

@@ -522,9 +522,9 @@ class Pages extends ApiController
      *     ),
      * )
      */
-    public function update($cID)
+    public function update($pageID)
     {
-        $page = Page::getByID($cID, 'RECENT');
+        $page = Page::getByID($pageID, 'RECENT');
         if (!$page) {
             return $this->error(t('Page not found'), 404);
         }

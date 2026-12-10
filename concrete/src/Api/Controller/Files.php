@@ -89,9 +89,9 @@ class Files extends ApiController
      *     ),
      * )
      */
-    public function read($fID)
+    public function read($fileID)
     {
-        $file = File::getByUUIDOrID($fID);
+        $file = File::getByUUIDOrID($fileID);
         if (!$file) {
             return $this->error(t('File not found.'), 404);
         } else {
@@ -453,9 +453,9 @@ class Files extends ApiController
      *     ),
      * )
      */
-    public function delete($fID)
+    public function delete($fileID)
     {
-        $file = File::getByUUIDOrID($fID);
+        $file = File::getByUUIDOrID($fileID);
         if (!$file) {
             return $this->error(t('File not found'), 404);
         }
@@ -467,7 +467,7 @@ class Files extends ApiController
 
         $file->delete();
 
-        return $this->deleted(Resources::RESOURCE_FILES, $fID);
+        return $this->deleted(Resources::RESOURCE_FILES, $fileID);
     }
 
     /**
@@ -509,9 +509,9 @@ class Files extends ApiController
      *     ),
      * )
      */
-    public function update($fID)
+    public function update($fileID)
     {
-        $file = File::getByUUIDOrID($fID);
+        $file = File::getByUUIDOrID($fileID);
         if (!$file) {
             return $this->error(t('File not found'), 404);
         }
@@ -584,9 +584,9 @@ class Files extends ApiController
      *     ),
      * )
      */
-    public function move($fID)
+    public function move($fileID)
     {
-        $file = File::getByUUIDOrID($fID);
+        $file = File::getByUUIDOrID($fileID);
         if (!$file) {
             return $this->error(t('File not found'), 404);
         }

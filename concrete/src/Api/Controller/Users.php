@@ -65,11 +65,11 @@ class Users extends ApiController
      *     ),
      * )
      */
-    public function read($uID)
+    public function read($userID)
     {
-        $uID = (int)$uID;
+        $userID = (int)$userID;
         $repository = $this->app->make(UserInfoRepository::class);
-        $user = $repository->getByID($uID);
+        $user = $repository->getByID($userID);
         if (!$user) {
             return $this->error(t('User not found.'), 404);
         } else {
@@ -251,13 +251,13 @@ class Users extends ApiController
      *     ),
      * )
      */
-    public function delete($uID)
+    public function delete($userID)
     {
         /**
          * @var $repository UserInfoRepository
          */
         $repository = $this->app->make(UserInfoRepository::class);
-        $user = $repository->getByID($uID);
+        $user = $repository->getByID($userID);
         if (!$user) {
             return $this->error(t('User not found'), 404);
         }
@@ -269,7 +269,7 @@ class Users extends ApiController
 
         $user->delete();
 
-        return $this->deleted(Resources::RESOURCE_USERS, $uID);
+        return $this->deleted(Resources::RESOURCE_USERS, $userID);
     }
 
     /**
@@ -309,13 +309,13 @@ class Users extends ApiController
      *     ),
      * )
      */
-    public function update($uID)
+    public function update($userID)
     {
         /**
          * @var $repository UserInfoRepository
          */
         $repository = $this->app->make(UserInfoRepository::class);
-        $user = $repository->getByID($uID);
+        $user = $repository->getByID($userID);
         if (!$user) {
             return $this->error(t('User not found'), 404);
         }
@@ -418,13 +418,13 @@ class Users extends ApiController
      *     ),
      * )
      */
-    public function changePassword($uID)
+    public function changePassword($userID)
     {
         /**
          * @var $repository UserInfoRepository
          */
         $repository = $this->app->make(UserInfoRepository::class);
-        $user = $repository->getByID($uID);
+        $user = $repository->getByID($userID);
         if (!$user) {
             return $this->error(t('User not found'), 404);
         }

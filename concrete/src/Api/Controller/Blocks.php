@@ -56,9 +56,9 @@ class Blocks extends ApiController
      *     ),
      * )
      */
-    public function read($bID)
+    public function read($blockID)
     {
-        $b = Block::getByID($bID);
+        $b = Block::getByID($blockID);
         if ($b) {
             $checker = new Checker($b);
             if (!$checker->canViewBlock()) {
@@ -105,9 +105,9 @@ class Blocks extends ApiController
      *     ),
      * )
      */
-    public function delete($bID)
+    public function delete($blockID)
     {
-        $b = Block::getByID($bID);
+        $b = Block::getByID($blockID);
         if ($b) {
             $checker = new Checker($b);
             if (!$checker->canDeleteBlock()) {
@@ -118,7 +118,7 @@ class Blocks extends ApiController
         }
 
         $b->deleteBlock(true);
-        return $this->deleted(Resources::RESOURCE_BLOCKS, $bID);
+        return $this->deleted(Resources::RESOURCE_BLOCKS, $blockID);
     }
 
 
