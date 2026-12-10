@@ -28,7 +28,7 @@ class AfterParameter extends SpecParameter
      */
     public function getDescription(): string
     {
-        return t('The ID of the current object to start at.');
+        return 'The ID of the current object to start at.';
     }
 
     public function getSchema(): ?SpecSchema

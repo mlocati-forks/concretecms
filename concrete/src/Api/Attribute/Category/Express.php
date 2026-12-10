@@ -34,7 +34,7 @@ final class Express extends Category
             $handler,
             self::HANDLE_PREFIX . $entity->getId(),
             '',
-            t('Attributes of the entries of the %s entity', $entity->getName())
+            sprintf('Attributes of the entries of the %s entity', $entity->getName())
         );
         $this->entity = $entity;
     }

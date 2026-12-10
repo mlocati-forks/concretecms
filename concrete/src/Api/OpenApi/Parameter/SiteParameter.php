@@ -38,7 +38,7 @@ class SiteParameter extends SpecParameter
      */
     public function getDescription(): string
     {
-        return t('ID of the site whose entries this request works with, which GET /sites lists. It holds for an entity that keeps its entries apart by site: left out, a list answers with the entries of every site, while a new entry joins the ones of the site the domain of this request answers for. An entity that shares its entries answers the same whatever it says.');
+        return 'ID of the site whose entries this request works with, which GET /sites lists. It holds for an entity that keeps its entries apart by site: left out, a list answers with the entries of every site, while a new entry joins the ones of the site the domain of this request answers for. An entity that shares its entries answers the same whatever it says.';
     }
 
     /**

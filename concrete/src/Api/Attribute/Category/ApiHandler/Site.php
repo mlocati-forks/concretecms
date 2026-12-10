@@ -17,6 +17,6 @@ class Site extends ApiHandler
      */
     public function getCategoryDescription(): string
     {
-        return t('Attributes of sites');
+        return 'Attributes of sites';
     }
 }
