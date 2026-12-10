@@ -17,6 +17,6 @@ class Event extends ApiHandler
      */
     public function getCategoryDescription(): string
     {
-        return t('Attributes of calendar events');
+        return 'Attributes of calendar events';
     }
 }

@@ -17,6 +17,6 @@ class Page extends ApiHandler
      */
     public function getCategoryDescription(): string
     {
-        return t('Attributes of pages');
+        return 'Attributes of pages';
     }
 }

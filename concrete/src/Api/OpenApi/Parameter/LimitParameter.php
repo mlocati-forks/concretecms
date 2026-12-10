@@ -28,7 +28,7 @@ class LimitParameter extends SpecParameter
      */
     public function getDescription(): string
     {
-        return t('The number of objects to return. Must be 100 or less. Defaults to 10.');
+        return 'The number of objects to return. Must be 100 or less. Defaults to 10.';
     }
 
     public function getSchema(): ?SpecSchema

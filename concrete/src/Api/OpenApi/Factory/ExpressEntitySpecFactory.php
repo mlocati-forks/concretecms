@@ -37,18 +37,18 @@ class ExpressEntitySpecFactory
     protected function addReadSchema(Entity $object)
     {
         $schemaName = camelcase($object->getHandle());
-        $model = new SpecModel($schemaName, $schemaName, t('An entry of the %s entity', $object->getName()));
+        $model = new SpecModel($schemaName, $schemaName, sprintf('An entry of the %s entity', $object->getName()));
         $model
-            ->addProperty(new SpecProperty('id', t('Entry public identifier'), 'string'))
-            ->addProperty(new SpecProperty('date_added', t('Date Added'), 'string', 'date'))
-            ->addProperty(new SpecProperty('date_last_updated', t('Date Last Updated'), 'string', 'date'))
-            ->addProperty(new SpecProperty('label', t('Label'), 'string'))
-            ->addProperty(new SpecProperty('url', t('URL'), 'string'))
-            ->addProperty(new SpecProperty('site_id', t('ID of the site whose entries this one is kept with, NULL where the entity keeps the entries of every site together'), 'integer', 'int64'))
+            ->addProperty(new SpecProperty('id', 'Entry public identifier', 'string'))
+            ->addProperty(new SpecProperty('date_added', 'Date Added', 'string', 'date'))
+            ->addProperty(new SpecProperty('date_last_updated', 'Date Last Updated', 'string', 'date'))
+            ->addProperty(new SpecProperty('label', 'Label', 'string'))
+            ->addProperty(new SpecProperty('url', 'URL', 'string'))
+            ->addProperty(new SpecProperty('site_id', 'ID of the site whose entries this one is kept with, NULL where the entity keeps the entries of every site together', 'integer', 'int64'))
             ->addProperty(
                 $this->buildIncludeProperty(
                     'author',
-                    t('Author, where the includes parameter asks for it'),
+                    'Author, where the includes parameter asks for it',
                     new SpecPropertyRef('/components/schemas/User')
                 )
             );
@@ -57,7 +57,7 @@ class ExpressEntitySpecFactory
             $model->addProperty(
                 $this->buildIncludeProperty(
                     $attribute->getAttributeKeyHandle(),
-                    t('%s, where the includes parameter asks for it', $attribute->getAttributeKeyDisplayName()),
+                    sprintf('%s, where the includes parameter asks for it', $attribute->getAttributeKeyDisplayName()),
                     new SpecPropertyRef('/components/schemas/CustomAttribute')
                 )
             );
@@ -65,7 +65,7 @@ class ExpressEntitySpecFactory
 
         foreach ($object->getAssociations() as $association) {
             $target = $association->getTargetEntity();
-            $title = t('%s, where the includes parameter asks for it', $target->getName());
+            $title = sprintf('%s, where the includes parameter asks for it', $target->getName());
             $schema = '/components/schemas/' . $this->getEntrySchema($target);
             if ($association instanceof ManyToOneAssociation || $association instanceof OneToOneAssociation) {
                 $model->addProperty(
@@ -122,10 +122,10 @@ class ExpressEntitySpecFactory
         $modelName = 'New' . ucfirst(camelcase($object->getHandle()));
         $requestBody = new SpecRequestBody(
             $modelName,
-            t('Creating a %s object', $object->getName())
+            sprintf('Creating a %s object', $object->getName())
         );
 
-        $model = new SpecModel($modelName, $modelName, t('An entry to add to the %s entity', $object->getName()));
+        $model = new SpecModel($modelName, $modelName, sprintf('An entry to add to the %s entity', $object->getName()));
 
         foreach ($object->getAttributes() as $attribute) {
             $handler = AttributeApiHandler::forController($attribute->getController());
@@ -137,7 +137,7 @@ class ExpressEntitySpecFactory
                 $model->addProperty(
                     new SpecProperty(
                         $association->getTargetPropertyName(),
-                        t('%s, named by the public identifier of the entry', $association->getTargetEntity()->getName()),
+                        sprintf('%s, named by the public identifier of the entry', $association->getTargetEntity()->getName()),
                         'string',
                         'uuid',
                     )
@@ -147,7 +147,7 @@ class ExpressEntitySpecFactory
                     $model->addProperty(
                         new SpecProperty(
                             $association->getTargetPropertyName(),
-                            t('%s, named by the public identifier of each entry', $association->getTargetEntity()->getName()),
+                            sprintf('%s, named by the public identifier of each entry', $association->getTargetEntity()->getName()),
                             'array',
                             null,
                             ['type' => 'string', 'format' => 'uuid'],
@@ -186,7 +186,7 @@ class ExpressEntitySpecFactory
                 $path,
                 'GET',
                 $handle,
-                t('Returns a list of %s objects, sorted by last updated descending.', $object->getName())
+                sprintf('Returns a list of %s objects, sorted by last updated descending.', $object->getName())
             ))
                 ->setOperationId('get' . camelcase($handle))
                 ->setSecurity(new SpecSecurity('authorization', [$handle . ':read']))
@@ -197,7 +197,7 @@ class ExpressEntitySpecFactory
                 ->addResponse(
                     new SpecResponse(
                         200,
-                        t('An array of %s objects.', $object->getName()),
+                        sprintf('An array of %s objects.', $object->getName()),
                         new WrappedJsonSchemaRefArrayContent(
                             '/components/schemas/' . camelcase($object->getHandle()),
                             '/components/schemas/IntegerCursorMeta'
@@ -218,18 +218,18 @@ class ExpressEntitySpecFactory
                 $path,
                 'GET',
                 $handle,
-                t('Find a %s by its public identifier.', $object->getName())
+                sprintf('Find a %s by its public identifier.', $object->getName())
             ))
                 ->setOperationId('get' . camelcase($object->getHandle()) . 'ByUuid')
                 ->addParameter(
-                    new Parameter('uuid', 'path', t('The public identifier/uuid of the entry.'), new SpecSchema('string', 'string'), true)
+                    new Parameter('uuid', 'path', 'The public identifier/uuid of the entry.', new SpecSchema('string', 'string'), true)
                 )
                 ->addParameter(new IncludesParameter($includes))
                 ->setSecurity(new SpecSecurity('authorization', [$handle . ':read']))
                 ->addResponse(
                     new SpecResponse(
                         200,
-                        t('The %s object.', $object->getName()),
+                        sprintf('The %s object.', $object->getName()),
                         new WrappedJsonSchemaRefContent('/components/schemas/' . camelcase($object->getHandle()))
                     )
                 )
@@ -246,7 +246,7 @@ class ExpressEntitySpecFactory
             $path,
             'POST',
             $handle,
-            t('Add %s object.', $object->getName())
+            sprintf('Add %s object.', $object->getName())
         ));
 
         $specPath
@@ -256,7 +256,7 @@ class ExpressEntitySpecFactory
             ->addResponse(
                 new SpecResponse(
                     200,
-                    t('The %s object.', $object->getName()),
+                    sprintf('The %s object.', $object->getName()),
                     new WrappedJsonSchemaRefContent('/components/schemas/' . camelcase($object->getHandle()))
                 )
             );
@@ -278,17 +278,17 @@ class ExpressEntitySpecFactory
             $path,
             'PUT',
             $handle,
-            t('Updates %s object.', $object->getName())
+            sprintf('Updates %s object.', $object->getName())
         ));
 
         $specPath
             ->setOperationId('update' . camelcase($object->getHandle()) . 'ByUuid')
             ->setSecurity(new SpecSecurity('authorization', [$handle . ':update']))
-            ->addParameter(new Parameter('uuid', 'path', t('The public identifier/uuid of the entry.'), new SpecSchema('string', 'string'), true))
+            ->addParameter(new Parameter('uuid', 'path', 'The public identifier/uuid of the entry.', new SpecSchema('string', 'string'), true))
             ->addResponse(
                 new SpecResponse(
                     200,
-                    t('The %s object.', $object->getName()),
+                    sprintf('The %s object.', $object->getName()),
                     new WrappedJsonSchemaRefContent('/components/schemas/' . camelcase($object->getHandle()))
                 )
             );
@@ -310,17 +310,17 @@ class ExpressEntitySpecFactory
                 $path,
                 'DELETE',
                 $handle,
-                t('Delete a %s.', $object->getName())
+                sprintf('Delete a %s.', $object->getName())
             ))
                 ->setOperationId('delete' . camelcase($object->getHandle()) . 'ByUuid')
                 ->addParameter(
-                    new Parameter('uuid', 'path', t('The public identifier/uuid of the entry.'), new SpecSchema('string', 'string'), true)
+                    new Parameter('uuid', 'path', 'The public identifier/uuid of the entry.', new SpecSchema('string', 'string'), true)
                 )
                 ->setSecurity(new SpecSecurity('authorization', [$handle . ':delete']))
                 ->addResponse(
                     new SpecResponse(
                         200,
-                        t('The deleted %s entry.', $object->getName()),
+                        sprintf('The deleted %s entry.', $object->getName()),
                         new JsonSchemaRefContent('/components/schemas/DeletedResponse')
                     )
                 )
@@ -334,7 +334,7 @@ class ExpressEntitySpecFactory
             new SpecSecurityScheme(
                 'authorization', [
                 sprintf('%s:read', $object->getPluralHandle()) =>
-                    t('Read %s information', $object->getName())
+                    sprintf('Read %s information', $object->getName())
             ]
             ),
         );
@@ -342,7 +342,7 @@ class ExpressEntitySpecFactory
             new SpecSecurityScheme(
                 'authorization', [
                 sprintf('%s:add', $object->getPluralHandle()) =>
-                    t('Add %s information', $object->getName())
+                    sprintf('Add %s information', $object->getName())
             ]
             ),
         );
@@ -350,7 +350,7 @@ class ExpressEntitySpecFactory
             new SpecSecurityScheme(
                 'authorization', [
                 sprintf('%s:update', $object->getPluralHandle()) =>
-                    t('Update %s information', $object->getName())
+                    sprintf('Update %s information', $object->getName())
             ]
             ),
         );
@@ -358,7 +358,7 @@ class ExpressEntitySpecFactory
             new SpecSecurityScheme(
                 'authorization', [
                 sprintf('%s:delete', $object->getPluralHandle()) =>
-                    t('Delete %s', $object->getName())
+                    sprintf('Delete %s', $object->getName())
             ]
             ),
         );

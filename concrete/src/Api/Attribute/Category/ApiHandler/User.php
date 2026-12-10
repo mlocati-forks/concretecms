@@ -19,7 +19,7 @@ class User extends ApiHandler
      */
     public function getCategoryDescription(): string
     {
-        return t('Attributes of users');
+        return 'Attributes of users';
     }
 
     /**

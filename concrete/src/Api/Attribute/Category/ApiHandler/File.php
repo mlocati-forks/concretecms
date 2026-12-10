@@ -17,6 +17,6 @@ class File extends ApiHandler
      */
     public function getCategoryDescription(): string
     {
-        return t('Attributes of files');
+        return 'Attributes of files';
     }
 }
