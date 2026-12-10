@@ -24,7 +24,7 @@ $router->get('/pages/{pageID}', '\Concrete\Core\Api\Controller\Pages::read')
     ->setScopes('pages:read')
 ;
 
-$router->put('/pages/{cID}', '\Concrete\Core\Api\Controller\Pages::update')
+$router->put('/pages/{pageID}', '\Concrete\Core\Api\Controller\Pages::update')
     ->setRequirement('pageID', '[0-9]+')
     ->setScopes('pages:update')
 ;

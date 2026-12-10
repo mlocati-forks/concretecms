@@ -11,12 +11,11 @@ $router->get('/groups', '\Concrete\Core\Api\Controller\Groups::listGroups')
     ->setScopes('groups:read')
 ;
 
-$router->get('/groups/{gID}', '\Concrete\Core\Api\Controller\Groups::read')
-    ->setRequirement('gID', '[0-9]+')
+$router->get('/groups/{groupID}', '\Concrete\Core\Api\Controller\Groups::read')
+    ->setRequirement('groupID', '[0-9]+')
     ->setScopes('groups:read')
 ;
 
 $router->post('/groups', '\Concrete\Core\Api\Controller\Groups::add')
-    ->setRequirement('gID', '[0-9]+')
     ->setScopes('groups:add')
 ;
