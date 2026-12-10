@@ -44,6 +44,15 @@ class Versions extends ApiController
      *             format="int64"
      *         )
      *     ),
+     *     @OA\Parameter(
+     *         name="includes",
+     *         in="query",
+     *         explode=false,
+     *         @OA\Schema(
+     *             type="array",
+     *             @OA\Items(type="string", enum={"author","approver"})
+     *         )
+     *     ),
      *     @OA\Response(
      *         response=200,
      *         description="Successful operation",
@@ -114,6 +123,15 @@ class Versions extends ApiController
      *         @OA\Schema(
      *             type="integer",
      *             format="int64"
+     *         )
+     *     ),
+     *     @OA\Parameter(
+     *         name="includes",
+     *         in="query",
+     *         explode=false,
+     *         @OA\Schema(
+     *             type="array",
+     *             @OA\Items(type="string", enum={"author","approver"})
      *         )
      *     ),
      *     @OA\Response(
