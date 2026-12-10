@@ -11,6 +11,11 @@ $router->get('/files', '\Concrete\Core\Api\Controller\Files::listFiles')
     ->setScopes('files:read')
 ;
 
+// before /files/{fileID}, which would take "incoming" for the ID of a file
+$router->get('/files/incoming', '\Concrete\Core\Api\Controller\Files::listIncomingFiles')
+    ->setScopes('files:add')
+;
+
 $router->get('/files/{fileID}', '\Concrete\Core\Api\Controller\Files::read')
     ->setScopes('files:read')
 ;

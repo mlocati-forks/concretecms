@@ -10,6 +10,8 @@ use Concrete\Core\Routing\RouteActionFactoryInterface;
 use Concrete\Core\Routing\Router;
 use Concrete\Tests\TestCase;
 use OpenApi\Generator;
+use Symfony\Component\Routing\Matcher\UrlMatcher;
+use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
 
 defined('C5_EXECUTE') or die('Access Denied.');
@@ -133,6 +135,17 @@ class ApiRouteListTest extends TestCase
     public function testTheSortBlocksRouteIsRegistered(): void
     {
         static::assertContains('/ccm/api/1.0/pages/{pageID}/{areaHandle}/sort', self::getPaths());
+    }
+
+    /**
+     * The ID of a file is asked nothing of, so the routes are told apart by the order they are registered in.
+     */
+    public function testTheIncomingFilesAreNotTakenForAFile(): void
+    {
+        $routes = self::getRoutes();
+        $matched = (new UrlMatcher($routes, new RequestContext('', 'GET')))->match('/ccm/api/1.0/files/incoming');
+
+        static::assertSame('\\Concrete\\Core\\Api\\Controller\\Files::listIncomingFiles', $routes->get($matched['_route'])->getAction());
     }
 
     /**

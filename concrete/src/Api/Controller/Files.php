@@ -24,6 +24,7 @@ use Concrete\Core\File\Search\ColumnSet\Column\FileVersionDateAddedColumn;
 use Concrete\Core\Api\Cursor\StringCursor;
 use Concrete\Core\Api\File\SetAccess;
 use Concrete\Core\Api\Fractal\Transformer\FileTransformer;
+use Concrete\Core\Api\Fractal\Transformer\IncomingFileTransformer;
 use Concrete\Core\Api\Resources;
 use Concrete\Core\Api\Traits\SetListLimitFromQueryTrait;
 use League\Flysystem\FileNotFoundException;
@@ -235,7 +236,7 @@ class Files extends ApiController
      */
     public function add()
     {
-        $folder = $this->getDestinationFolder();
+        $folder = $this->getDestinationFolder($this->getPostedValue('folder'));
         if (!$folder instanceof FileFolder) {
             return $this->error(t('Unable to find specified folder'), 400);
         }
@@ -348,9 +349,70 @@ class Files extends ApiController
         return $resource;
     }
 
-    private function getDestinationFolder(): ?Node
+    /**
+     * @OA\Get(
+     *     path="/ccm/api/1.0/files/incoming",
+     *     tags={"files"},
+     *     operationId="getIncomingFiles",
+     *     summary="List the files of the incoming directory, the ones POST /files adds by their incoming_filename",
+     *     security={
+     *         {"authorization": {"files:add"}}
+     *     },
+     *     @OA\Parameter(
+     *         name="folder",
+     *         in="query",
+     *         description="ID of the file folder the files would be added to, which is the one asked for the permission to add them. Left out, it is the root folder of the file manager.",
+     *         @OA\Schema(
+     *             type="integer",
+     *             format="int64"
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *         @OA\JsonContent(
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(ref="#/components/schemas/IncomingFile")
+     *             )
+     *         ),
+     *     ),
+     *     @OA\Response(
+     *         response=400,
+     *         description="Folder not found"
+     *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="You do not have the permission to add files to that folder"
+     *     ),
+     * )
+     */
+    public function listIncomingFiles()
     {
-        $treeNodeID = $this->getPostedValue('folder');
+        $folder = $this->getDestinationFolder($this->request->query->all()['folder'] ?? null);
+        if (!$folder instanceof FileFolder) {
+            return $this->error(t('Unable to find specified folder'), 400);
+        }
+        $fp = new Checker($folder);
+        if (!$fp->canAddFiles()) {
+            return $this->error(t("You don't have the permission to upload to %s", $folder->getTreeNodeDisplayName()), 403);
+        }
+        $files = $this->getIncomingFiles($this->app->make(Incoming::class));
+        // a filesystem lists its files in no order of its own
+        usort($files, static function (array $a, array $b): int {
+            return strnatcasecmp($a['basename'], $b['basename']);
+        });
+        $transformer = new IncomingFileTransformer($fp, $this->app->make(ValidationService::class), $this->app->make('helper/file'));
+
+        return new Collection($files, $transformer, Resources::RESOURCE_INCOMING_FILES);
+    }
+
+    /**
+     * @param mixed $treeNodeID what the request names the folder with, if it names one
+     */
+    private function getDestinationFolder($treeNodeID): ?Node
+    {
         if (!$treeNodeID) {
             return (new Filesystem())->getRootFolder();
         }
@@ -386,13 +448,28 @@ class Files extends ApiController
      */
     private function isInIncomingDirectory(Incoming $incoming, string $filename): bool
     {
-        foreach ($incoming->getIncomingFilesystem()->listContents($incoming->getIncomingPath()) as $item) {
-            if (($item['type'] ?? '') !== 'dir' && ($item['basename'] ?? '') === $filename) {
+        foreach ($this->getIncomingFiles($incoming) as $item) {
+            if ($item['basename'] === $filename) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * @return array<int,array<string,mixed>> what the filesystem says of every file of the incoming directory
+     */
+    private function getIncomingFiles(Incoming $incoming): array
+    {
+        $files = [];
+        foreach ($incoming->getIncomingFilesystem()->listContents($incoming->getIncomingPath()) as $item) {
+            if (($item['type'] ?? '') !== 'dir' && is_string($item['basename'] ?? null) && $item['basename'] !== '') {
+                $files[] = $item;
+            }
+        }
+
+        return $files;
     }
 
     /**

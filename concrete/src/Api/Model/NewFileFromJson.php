@@ -43,7 +43,7 @@ class NewFileFromJson
     private $contents;
 
     /**
-     * @OA\Property(title="Incoming file name", description="Take a file the administrators of this site have put in the incoming directory of its default storage location, instead of sending its contents: this is a name and not a path, and the file keeps that name unless filename says another one. This API does not say what is in that directory, so the name comes from whoever put the file there.")
+     * @OA\Property(title="Incoming file name", description="Take a file the administrators of this site have put in the incoming directory of its default storage location, instead of sending its contents: this is a name and not a path, and the file keeps that name unless filename says another one. GET /files/incoming lists the files of that directory.")
      *
      * @var string
      */
