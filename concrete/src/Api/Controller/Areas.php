@@ -122,6 +122,14 @@ class Areas extends ApiController implements ApplicationAwareInterface
      *             @OA\Property(property="data", ref="#/components/schemas/Area")
      *         ),
      *     ),
+     *     @OA\Response(
+     *         response=403,
+     *         description="You do not have the proper permissions to access this resource."
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="Page not found"
+     *     ),
      * )
      */
     public function updateArea($pageID, $areaHandle)
@@ -131,6 +139,10 @@ class Areas extends ApiController implements ApplicationAwareInterface
         $page = Page::getByID($pageID, 'RECENT');
         if (!$page || $page->isError()) {
             return $this->error(t('Page not found.'), 404);
+        }
+        // the answer carries the area of the most recent version, even when nothing is changed
+        if (!(new Checker($page))->canViewPageVersions()) {
+            return $this->error(t('You do not have access to read the most recent unapproved version of page.'), 403);
         }
         // an area the page has never drawn has no record of its own, and writing its style creates it
         $area = Area::getOrCreate($page, $areaHandle);
