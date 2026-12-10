@@ -64,5 +64,34 @@ class PageVersion
      */
     private $publish_end_date;
 
+    /**
+     * @OA\Property(
+     *     type="object",
+     *     title="Author",
+     *     description="User who created the version, where the includes parameter asks for it. Left out where that user is no more. It is the ID alone for a request that may not read that user.",
+     *     @OA\Property(
+     *         property="data",
+     *         ref="#/components/schemas/User"
+     *     )
+     * )
+     *
+     * @var array
+     */
+    private $author;
+
+    /**
+     * @OA\Property(
+     *     type="object",
+     *     title="Approver",
+     *     description="User who approved the version, where the includes parameter asks for it. Left out where the version was never approved, or that user is no more. It is the ID alone for a request that may not read that user.",
+     *     @OA\Property(
+     *         property="data",
+     *         ref="#/components/schemas/User"
+     *     )
+     * )
+     *
+     * @var array
+     */
+    private $approver;
 
 }

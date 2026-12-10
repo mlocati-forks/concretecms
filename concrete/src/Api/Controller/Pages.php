@@ -64,7 +64,7 @@ class Pages extends ApiController
      *         explode=false,
      *         @OA\Schema(
      *             type="array",
-     *             @OA\Items(type="string", enum={"custom_attributes","areas","files","content","areas.content"})
+     *             @OA\Items(type="string", enum={"custom_attributes","areas","files","content","areas.content","version.author","version.approver"})
      *         )
      *     ),
      *     @OA\Parameter(
@@ -160,7 +160,7 @@ class Pages extends ApiController
      *         explode=false,
      *         @OA\Schema(
      *             type="array",
-     *             @OA\Items(type="string", enum={"custom_attributes","areas","files","content","areas.content"})
+     *             @OA\Items(type="string", enum={"custom_attributes","areas","files","content","areas.content","version.author","version.approver"})
      *         )
      *     ),
      *     @OA\Parameter(
@@ -287,7 +287,7 @@ class Pages extends ApiController
      *         explode=false,
      *         @OA\Schema(
      *             type="array",
-     *             @OA\Items(type="string", enum={"custom_attributes","areas","files","content","areas.content"})
+     *             @OA\Items(type="string", enum={"custom_attributes","areas","files","content","areas.content","version.author","version.approver"})
      *         )
      *     ),
      *     @OA\Parameter(
