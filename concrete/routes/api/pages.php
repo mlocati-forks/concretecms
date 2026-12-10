@@ -34,14 +34,3 @@ $router->delete('/pages/{pageID}', '\Concrete\Core\Api\Controller\Pages::delete'
     ->setScopes('pages:delete')
 ;
 
-$router->get('/page_versions/{pageID}/{versionID}', '\Concrete\Core\Api\Controller\Versions::read')
-    ->setRequirement('pageID', '[0-9]+')
-    ->setRequirement('versionID', '[0-9]+')
-    ->setScopes('pages:versions:read')
-;
-
-$router->get('/page_versions/{pageID}', '\Concrete\Core\Api\Controller\Versions::listVersions')
-    ->setRequirement('pageID', '[0-9]+')
-    ->setScopes('pages:versions:read')
-;
-
