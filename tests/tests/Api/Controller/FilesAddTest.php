@@ -14,6 +14,7 @@ use Concrete\Core\User\User;
 use Concrete\TestHelpers\File\FileStorageTestCase;
 use League\Flysystem\FileNotFoundException;
 use League\Flysystem\FilesystemInterface;
+use League\Fractal\Resource\Collection;
 use League\Fractal\Resource\Item;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -25,6 +26,7 @@ defined('C5_EXECUTE') or die('Access Denied.');
  * of a file the administrators of the site have put in its incoming directory.
  *
  * @see \Concrete\Core\Api\Controller\Files::add()
+ * @see \Concrete\Core\Api\Controller\Files::listIncomingFiles()
  */
 class FilesAddTest extends FileStorageTestCase
 {
@@ -232,6 +234,70 @@ class FilesAddTest extends FileStorageTestCase
         static::assertSame(['holiday.txt'], $this->incomingFilenames());
     }
 
+    /**
+     * A client names a file of the incoming directory, so it has to be told which names there are.
+     */
+    public function testTheFilesOfTheIncomingDirectoryAreListed(): void
+    {
+        $this->putInIncoming('winter.txt', 'snow');
+        $this->putInIncoming('holiday.txt', 'the contents');
+
+        $listed = $this->listed($this->listIncoming([]));
+
+        static::assertSame(['holiday.txt', 'winter.txt'], array_column($listed, 'name'));
+        static::assertSame([12, 4], array_column($listed, 'size'));
+        static::assertSame([true, true], array_column($listed, 'can_be_added'));
+        static::assertNotNull($listed[0]['date_modified']);
+    }
+
+    /**
+     * The list says of every file what POST /files would answer, so that a client does not have to try.
+     */
+    public function testAFileThisSiteWouldRefuseIsListedAsSuch(): void
+    {
+        $this->putInIncoming('holiday.exe', 'the contents');
+
+        $listed = $this->listed($this->listIncoming([]));
+
+        static::assertSame(['holiday.exe'], array_column($listed, 'name'));
+        static::assertSame([false], array_column($listed, 'can_be_added'));
+    }
+
+    public function testTheDirectoriesOfTheIncomingDirectoryAreNotListed(): void
+    {
+        $this->putInIncoming('holiday.txt', 'the contents');
+        $this->putInIncoming('archive/winter.txt', 'snow');
+
+        $listed = $this->listed($this->listIncoming([]));
+
+        static::assertSame(['holiday.txt'], array_column($listed, 'name'));
+    }
+
+    public function testTheListAsksForAFolderThatIsThere(): void
+    {
+        $answer = $this->listIncoming(['folder' => 999999]);
+
+        static::assertInstanceOf(JsonResponse::class, $answer);
+        static::assertSame(400, $answer->getStatusCode());
+    }
+
+    /**
+     * The names of the files of the server are told to whoever may add files, as the file manager does.
+     */
+    public function testTheListIsRefusedToWhoMayNotAddFiles(): void
+    {
+        $this->putInIncoming('holiday.txt', 'the contents');
+        $visitor = $this->createMock(User::class);
+        $visitor->method('isSuperUser')->willReturn(false);
+        $visitor->method('getUserAccessEntityObjects')->willReturn([]);
+        app()->instance(User::class, $visitor);
+
+        $answer = $this->listIncoming([]);
+
+        static::assertInstanceOf(JsonResponse::class, $answer);
+        static::assertSame(403, $answer->getStatusCode());
+    }
+
     public function testAnUploadedFileIsAdded(): void
     {
         $answer = $this->upload('holiday.txt', []);
@@ -288,6 +354,36 @@ class FilesAddTest extends FileStorageTestCase
         $request = Request::create('/ccm/api/1.0/files', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], (string) json_encode($body));
 
         return app()->make(Files::class, ['request' => $request])->add();
+    }
+
+    /**
+     * @param array<string,mixed> $query
+     *
+     * @return \League\Fractal\Resource\Collection|\Symfony\Component\HttpFoundation\JsonResponse
+     */
+    private function listIncoming(array $query)
+    {
+        $request = Request::create('/ccm/api/1.0/files/incoming', 'GET', $query);
+
+        return app()->make(Files::class, ['request' => $request])->listIncomingFiles();
+    }
+
+    /**
+     * @param \League\Fractal\Resource\Collection|\Symfony\Component\HttpFoundation\JsonResponse $answer
+     *
+     * @return array<int,array<string,mixed>> the files as a client receives them
+     */
+    private function listed($answer): array
+    {
+        static::assertInstanceOf(Collection::class, $answer);
+        $transformer = $answer->getTransformer();
+
+        return array_map(
+            static function (array $file) use ($transformer): array {
+                return $transformer->transform($file);
+            },
+            $answer->getData()
+        );
     }
 
     /**
