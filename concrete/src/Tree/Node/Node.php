@@ -844,6 +844,7 @@ where treeNodeDisplayOrder > ? and treeNodeParentID = ?',
     protected function populateRecursiveNodes($treeNodeTypeID, $nodes, $nodeRow, $level, $returnNodeObjects = false, $includeThisNode = true, $maxDepth = null)
     {
         $db = app(Connection::class);
+        $children = [];
         if ($maxDepth === null || --$maxDepth >= 0) {
             $children = $db->fetchAll('select treeNodeID, treeNodeTypeID, treeNodeParentID, treeNodeDisplayOrder from TreeNodes where treeNodeTypeID = ? and treeNodeParentID = ? order by treeNodeDisplayOrder asc', [$treeNodeTypeID, $nodeRow['treeNodeID']]);
             $numChildren = count($children);
