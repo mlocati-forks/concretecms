@@ -688,20 +688,18 @@ class Page extends Collection implements CategoryMemberInterface,
 
             $treeIDs = implode(',', $treeIDs);
 
-            $cPath = null;
             while ($path) {
                 $row = $db->fetchAssoc('select pp.cID, ppIsCanonical from PagePaths pp inner join Pages p on pp.cID = p.cID where cPath = ? and siteTreeID in (' . $treeIDs . ')', [$path]);
                 if (!empty($row)) {
                     $cID = $row['cID'];
                     if ($cID) {
-                        $cPath = $path;
                         $ppIsCanonical = (bool) $row['ppIsCanonical'];
                         break;
                     }
                 }
                 $path = substr($path, 0, strrpos($path, '/'));
             }
-            if ($cID && $cPath) {
+            if ($cID) {
                 $c = self::getByID($cID, 'ACTIVE');
                 $c->cPathFetchIsCanonical = $ppIsCanonical;
             } else {
