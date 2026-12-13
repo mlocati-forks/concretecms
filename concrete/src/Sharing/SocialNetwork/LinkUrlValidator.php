@@ -24,7 +24,7 @@ class LinkUrlValidator
     private $additionalSchemes = [];
 
     /**
-     * @param array<string|mixed>] $additionalSchemes the schemes accepted besides http, https, mailto and tel (see the concrete.social.additional_schemes configuration key)
+     * @param array<string|mixed> $additionalSchemes the schemes accepted besides http, https, mailto and tel (see the concrete.social.additional_schemes configuration key)
      */
     public function __construct(array $additionalSchemes = [])
     {
