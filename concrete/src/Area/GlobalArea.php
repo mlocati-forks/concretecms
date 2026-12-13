@@ -162,7 +162,7 @@ class GlobalArea extends Area
         $stackList = new StackList();
         $stackList->filterByGlobalAreas();
 
-        /** @var \Concrete\Core\Page\Stack\Stack[] $globalAreaStacks */
+        /** @var array<\Concrete\Core\Page\Stack\Stack|\Concrete\Core\Page\Page> $globalAreaStacks */
         $globalAreaStacks = $stackList->getResults();
 
         foreach ($globalAreaStacks as $stack) {
