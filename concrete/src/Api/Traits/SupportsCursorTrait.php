@@ -64,6 +64,7 @@ trait SupportsCursorTrait
     ) {
         $currentCursor = $this->getCurrentCursorFromRequest($request);
         $list->sortBySearchColumn($column);
+        // @phpstan-ignore instanceof.alwaysTrue (the signature of the method only requires an ItemList)
         if ($list instanceof PagerProviderInterface) {
             $list->getPagerManager()->sortListByCursor($list, $list->getActiveSortDirection());
         }
