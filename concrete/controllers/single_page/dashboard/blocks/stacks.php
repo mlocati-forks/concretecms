@@ -738,7 +738,7 @@ class Stacks extends DashboardPageController
      * Get one of the sections by its ID, or by its locale as the links made before this page knew about
      * the languages of the other sites say it.
      *
-     * @param array<int,Section> $sections
+     * @param array<int,Section> $availableSections
      *
      * @return Section|null NULL where the string names none of them
      */
@@ -777,7 +777,7 @@ class Stacks extends DashboardPageController
     }
 
     /**
-     * @param array<int,Section> $sections
+     * @param array<int,Section> $availableSections
      *
      * @return string the name of the site the section belongs to, empty where only one site has languages
      */
