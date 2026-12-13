@@ -39,7 +39,7 @@ class Version extends ConcreteObject implements PermissionObjectInterface, Attri
     /**
      * @deprecated what's deprecated is the public part of this property: use the getVersionID() method instead
      *
-     * @var int|numeric-string
+     * @var int|numeric-string|null
      */
     public $cvID;
 
@@ -462,7 +462,7 @@ class Version extends ConcreteObject implements PermissionObjectInterface, Attri
     /**
      * Get the collection version ID.
      *
-     * @return int|string
+     * @return int|numeric-string|null NULL if the version has not been found
      */
     public function getVersionID()
     {

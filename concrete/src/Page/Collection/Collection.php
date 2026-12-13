@@ -333,7 +333,7 @@ class Collection extends ConcreteObject implements TrackableInterface
     /**
      * Get the ID of the currently loaded version.
      *
-     * @return int
+     * @return int|numeric-string|null NULL if the version has not been found
      */
     public function getVersionID()
     {
