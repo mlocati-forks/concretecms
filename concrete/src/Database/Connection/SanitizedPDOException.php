@@ -18,6 +18,8 @@ use Doctrine\DBAL\Driver\PDOException as DoctrinePDOException;
  * chains the original exception as "previous".
  *
  * @see https://github.com/concretecms/concretecms/issues/13307
+ *
+ * @phpstan-consistent-constructor
  */
 class SanitizedPDOException extends DoctrinePDOException
 {
@@ -37,11 +39,19 @@ class SanitizedPDOException extends DoctrinePDOException
 
     /**
      * @param string $message
+     * @param int|string $code
+     * @param array|null $errorInfo
+     * @param int|string|null $errorCode
+     * @param string|null $sqlState
      */
-    public function __construct($message = '')
+    public function __construct($message = '', $code = 0, $errorInfo = null, $errorCode = null, $sqlState = null)
     {
         // Skip the parent constructor: it requires (and chains) the original exception.
         \PDOException::__construct((string) $message, 0);
+        $this->code = $code;
+        $this->errorInfo = $errorInfo;
+        $this->errorCode = $errorCode;
+        $this->sqlState = $sqlState;
     }
 
     /**
@@ -53,18 +63,15 @@ class SanitizedPDOException extends DoctrinePDOException
      */
     public static function fromPDOException(\PDOException $exception)
     {
-        $result = new static($exception->getMessage());
-        $result->code = $exception->getCode();
-        $result->errorInfo = $exception->errorInfo;
         if ($exception instanceof DriverException) {
-            $result->errorCode = $exception->getErrorCode();
-            $result->sqlState = $exception->getSQLState();
+            $errorCode = $exception->getErrorCode();
+            $sqlState = $exception->getSQLState();
         } else {
-            $result->errorCode = $exception->errorInfo[1] ?? $exception->getCode();
-            $result->sqlState = $exception->errorInfo[0] ?? $exception->getCode();
+            $errorCode = $exception->errorInfo[1] ?? $exception->getCode();
+            $sqlState = $exception->errorInfo[0] ?? $exception->getCode();
         }
 
-        return $result;
+        return new static($exception->getMessage(), $exception->getCode(), $exception->errorInfo, $errorCode, $sqlState);
     }
 
     /**
