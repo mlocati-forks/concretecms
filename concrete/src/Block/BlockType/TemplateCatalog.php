@@ -83,8 +83,8 @@ class TemplateCatalog
         if (!$blockType) {
             return [];
         }
-        $collection = $block->getBlockCollectionObject();
-        $theme = $collection ? $collection->getCollectionThemeObject() : null;
+        $page = $block->getBlockPageObject();
+        $theme = $page !== null ? $page->getCollectionThemeObject() : null;
 
         return $this->getCustomTemplates($blockType, $theme instanceof Theme ? $theme : null);
     }

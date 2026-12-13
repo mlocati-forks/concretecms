@@ -166,7 +166,7 @@ class TemplateCatalogTest extends TestCase
         $page->method('getCollectionThemeObject')->willReturn($themeHandle === null ? null : $this->createTheme($themeHandle));
         $block = $this->createMock(Block::class);
         $block->method('getBlockTypeObject')->willReturn($this->createBlockType($blockTypeHandle));
-        $block->method('getBlockCollectionObject')->willReturn($page);
+        $block->method('getBlockPageObject')->willReturn($page);
 
         return $block;
     }
