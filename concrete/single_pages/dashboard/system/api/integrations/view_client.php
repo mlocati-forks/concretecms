@@ -4,6 +4,7 @@ use Concrete\Core\Entity\OAuth\Client; ?>
 <?php
 /**
  * @var \Concrete\Core\Entity\OAuth\Client $client
+ * @var string[] $scopeIdentifiers
  */
 $clientSecret = isset($clientSecret) ? $clientSecret : null;
 
@@ -44,7 +45,10 @@ $consentType = $client->getConsentType();
 
     <div class="mb-3">
         <label class="form-label"><?=t('Client ID')?></label>
-        <input type="text" class="form-control" onclick="this.select()" value="<?=$client->getClientKey()?>">
+        <div class="input-group">
+            <input type="text" class="form-control" readonly onclick="this.select()" value="<?= h($client->getClientKey()) ?>">
+            <button title="<?= t('Copy') ?>" type="button" class="btn btn-outline-secondary user-select-none" data-copy-text="<?= h($client->getClientKey()) ?>" data-copy-idle-class="btn-outline-secondary">&#x2BBB;</button>
+        </div>
     </div>
 
     <div class="mb-3 <?= $clientSecret ? 'has-warning' : '' ?>">
@@ -74,7 +78,7 @@ $consentType = $client->getConsentType();
     </div>
 
     <div class="mb-3">
-        <label class="form-label"><?=t('Scopes')?></label>
+        <button title="<?= t('Copy All') ?>" type="button" class="btn btn-sm btn-light user-select-none me-1" data-copy-text="<?= h(implode(' ', $scopeIdentifiers)) ?>">&#x2BBB;</button><label class="form-label"><?=t('Scopes')?></label>
         <?php if ($client->hasCustomScopes()) { ?>
 
             <?php foreach ($client->getScopes() as $scope) { ?>
@@ -117,3 +121,50 @@ $consentType = $client->getConsentType();
         </form>
     </div>
 </div>
+
+<script>
+$(function() {
+    async function copyText(text) {
+        if (window.navigator?.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            return;
+        }
+        // The clipboard API is missing on plain HTTP
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '0';
+        ta.style.top = '0';
+        ta.style.width = '1px';
+        ta.style.height = '1px';
+        document.body.appendChild(ta);
+        try {
+            ta.focus();
+            ta.select();
+            if (!document.execCommand('copy')) {
+                throw new Error('execCommand() failed');
+            }
+        } finally {
+            document.body.removeChild(ta);
+        }
+    }
+    function setCopyButtonClasses(btn, success) {
+        btn.classList.toggle(btn.dataset.copyIdleClass || 'btn-light', typeof success !== 'boolean');
+        btn.classList.toggle('btn-success', success === true);
+        btn.classList.toggle('btn-danger', success === false);
+    }
+    $('button[data-copy-text]').on('click', async function (e) {
+        e.preventDefault();
+        const btn = this;
+        setCopyButtonClasses(btn);
+        try {
+            await copyText(btn.dataset.copyText);
+            setCopyButtonClasses(btn, true);
+        } catch (err) {
+            console.error(err);
+            setCopyButtonClasses(btn, false);
+        }
+        setTimeout(() => setCopyButtonClasses(btn), 500);
+    });
+});
+</script>

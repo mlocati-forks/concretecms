@@ -115,12 +115,28 @@ class Integrations extends DashboardPageController
             $r = $this->app->make(ClientRepositoryInterface::class);
             if ($client = $r->findOneByIdentifier($clientId)) {
                 $this->set('client', $client);
+                $this->set('scopeIdentifiers', $this->getScopeIdentifiers($client));
                 $this->render('/dashboard/system/api/integrations/view_client');
             }
         }
         if (!$client) {
             return $this->view();
         }
+    }
+
+    /**
+     * @return string[] the scopes the client may ask for: all the installed ones when it has no custom scopes
+     */
+    private function getScopeIdentifiers(Client $client): array
+    {
+        $scopes = $client->hasCustomScopes() ? $client->getScopes() : $this->entityManager->getRepository(Scope::class)->findAll();
+        $identifiers = [];
+        foreach ($scopes as $scope) {
+            $identifiers[] = $scope->getIdentifier();
+        }
+        sort($identifiers);
+
+        return $identifiers;
     }
 
     public function update($clientID = null)
