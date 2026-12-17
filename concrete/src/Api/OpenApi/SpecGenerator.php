@@ -12,6 +12,7 @@ use Concrete\Core\Attribute\Category\FileCategory;
 use Concrete\Core\Attribute\Category\PageCategory;
 use Concrete\Core\Attribute\Category\UserCategory;
 use Concrete\Core\Block\Events\BlockDelete;
+use Concrete\Core\Entity\OAuth\Client;
 use Concrete\Core\Events\EventDispatcher;
 use Concrete\Core\Express\ObjectManager;
 use Concrete\Core\Reference\ReferenceKind;
@@ -166,6 +167,37 @@ class SpecGenerator implements ApplicationAwareInterface
         $this->eventDispatcher->dispatch('on_api_spec_generate', $event);
         $openApi = $event->getOpenApi();
         $this->sortSchemas($openApi);
+
+        return $openApi;
+    }
+
+    /**
+     * Get the spec, offering only the scopes that a client can ask for.
+     */
+    public function getSpecForClient(Client $client): OpenApi
+    {
+        $openApi = $this->getSpec();
+        if (!$client->hasCustomScopes()) {
+            return $openApi;
+        }
+        $components = $openApi->components;
+        if (!$components instanceof Components || !is_array($components->securitySchemes)) {
+            return $openApi;
+        }
+        $clientScopes = [];
+        foreach ($client->getScopes() as $scope) {
+            $clientScopes[$scope->getIdentifier()] = true;
+        }
+        foreach ($components->securitySchemes as $securityScheme) {
+            if (!is_array($securityScheme->flows)) {
+                continue;
+            }
+            foreach ($securityScheme->flows as $flow) {
+                if (is_array($flow->scopes)) {
+                    $flow->scopes = array_intersect_key($flow->scopes, $clientScopes);
+                }
+            }
+        }
 
         return $openApi;
     }

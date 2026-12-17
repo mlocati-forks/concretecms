@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace Concrete\Tests\Api;
 
 use Concrete\Core\Api\OpenApi\SourceRegistry;
+use Concrete\Core\Api\OpenApi\SpecGenerator;
+use Concrete\Core\Entity\OAuth\Client;
+use Concrete\Core\Entity\OAuth\Scope;
 use Concrete\Tests\TestCase;
+use Doctrine\Common\Collections\ArrayCollection;
 use OpenApi\Generator;
 
 defined('C5_EXECUTE') or die('Access Denied.');
@@ -65,6 +69,47 @@ class OpenApiSpecTest extends TestCase
         }
 
         static::assertContains($expectedScope, $scopes);
+    }
+
+    public function testAClientWithCustomScopesIsOfferedOnlyItsScopes(): void
+    {
+        $scope = new Scope();
+        $scope->setIdentifier('pages:read');
+        $client = new Client();
+        $client->setHasCustomScopes(true);
+        $client->setScopes(new ArrayCollection([$scope]));
+
+        static::assertSame(
+            ['clientCredentials' => [], 'authorization' => ['pages:read']],
+            $this->getScopesOfferedTo($client)
+        );
+    }
+
+    public function testAClientWithoutCustomScopesIsOfferedEveryScope(): void
+    {
+        $offered = $this->getScopesOfferedTo(new Client());
+
+        static::assertContains('sites:read', $offered['clientCredentials']);
+        static::assertContains('pages:read', $offered['authorization']);
+        static::assertContains('files:read', $offered['authorization']);
+    }
+
+    /**
+     * @return array<string, string[]> the scopes of every security scheme
+     */
+    private function getScopesOfferedTo(Client $client): array
+    {
+        $sourceRegistry = new SourceRegistry();
+        $sourceRegistry->addDefaultSources();
+        $generator = $this->getMockBuilder(SpecGenerator::class)->disableOriginalConstructor()->onlyMethods(['getSpec'])->getMock();
+        // not the shared spec: the generator changes the one it is given
+        $generator->method('getSpec')->willReturn(Generator::scan($sourceRegistry->getSources()));
+        $result = [];
+        foreach ($generator->getSpecForClient($client)->components->securitySchemes as $scheme) {
+            $result[$scheme->securityScheme] = array_keys($scheme->flows[0]->scopes);
+        }
+
+        return $result;
     }
 
     /**

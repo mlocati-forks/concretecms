@@ -49,6 +49,6 @@ class Documentation extends BackendInterfaceController
             'oauth2RedirectUrl',
             $this->app->make(RedirectUriFactory::class)->createDocumentationRedirectUri($client)
         );
-        $this->set('openapiJsonUrl', (string) $this->app->make(ResolverManagerInterface::class)->resolve(['/ccm/system/api/openapi.json']));
+        $this->set('openapiJsonUrl', (string) $this->app->make(ResolverManagerInterface::class)->resolve(['/ccm/system/api/openapi.json', $client->getIdentifier()]));
     }
 }
